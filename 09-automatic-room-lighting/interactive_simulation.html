@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatic Room Lighting Controller - Software Simulation</title>
+<style>
+  :root {
+    --navy: #17365d;
+    --blue: #2f75b5;
+    --light: #eaf2f8;
+    --grid: #c8d3de;
+    --green: #2e7d32;
+    --red: #c62828;
+    --amber: #f9a825;
+    --ink: #1f2933;
+    --muted: #5b6570;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, #f4f8fb 0%, #e8f0f7 100%);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white;
+    padding: 22px 28px;
+    box-shadow: 0 4px 14px rgba(23,54,93,.25);
+  }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
+  header p { margin: 6px 0 0; opacity: .9; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px; }
+  .card {
+    background: white;
+    border: 1px solid var(--grid);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 10px rgba(23,54,93,.08);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    color: var(--navy);
+  }
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .top-grid { grid-template-columns: 1fr; } }
+
+  .led-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .led {
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6b7280, #374151 60%, #111827 100%);
+    border: 5px solid #d1d5db;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.18);
+    transition: all .25s ease;
+    flex: 0 0 auto;
+  }
+  .led.on {
+    background: radial-gradient(circle at 35% 30%, #fff7b0, #ffd54f 45%, #ff9f1c 100%);
+    border-color: var(--amber);
+    box-shadow: 0 0 28px 8px rgba(255,183,3,.55), inset 0 2px 8px rgba(255,255,255,.65);
+  }
+  .led-label { font-size: 18px; font-weight: 700; }
+  .led-state { font-size: 32px; font-weight: 800; margin-top: 4px; }
+  .led-state.on { color: var(--green); }
+  .led-state.off { color: var(--muted); }
+
+  .switch-row { display: flex; gap: 10px; margin: 10px 0 0; flex-wrap: wrap; }
+  .toggle {
+    flex: 1 1 140px;
+    border: 1px solid var(--grid);
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    transition: .2s;
+  }
+  .toggle:hover { border-color: var(--blue); }
+  .toggle .name { font-weight: 700; color: var(--navy); }
+  .toggle .val { float: right; font-weight: 800; }
+  .toggle.active { background: var(--light); border-color: var(--blue); }
+  .toggle.active .val { color: var(--green); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button.action {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    background: var(--blue);
+    box-shadow: 0 2px 6px rgba(47,117,181,.28);
+  }
+  button.action:hover { filter: brightness(1.06); }
+  button.action:disabled { opacity: .55; cursor: not-allowed; }
+  button.secondary { background: var(--navy); }
+  button.ghost { background: #6b7280; }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    color: white;
+  }
+  .pill.set { background: var(--green); }
+  .pill.reset { background: var(--red); }
+  .pill.hold { background: var(--amber); color: #3f2c00; }
+  .pill.invalid { background: #6b7280; }
+
+  .status-line { font-size: 15px; margin: 6px 0; }
+  .status-line b { color: var(--navy); }
+  .equation {
+    font-family: "Courier New", monospace;
+    background: var(--light);
+    border-left: 4px solid var(--blue);
+    padding: 9px 11px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid var(--grid); padding: 7px 9px; text-align: center; }
+  th { background: var(--navy); color: white; font-weight: 700; }
+  tbody tr:nth-child(even) { background: #f7fafc; }
+  tr.active { background: #fff3cd !important; outline: 2px solid var(--amber); }
+  .table-wrap { max-height: 330px; overflow: auto; border-radius: 8px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 850px) { .two-col { grid-template-columns: 1fr; } }
+
+  .wave-wrap { overflow-x: auto; }
+  canvas { width: 100%; min-width: 760px; height: auto; border: 1px solid var(--grid); border-radius: 8px; background: #fff; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  .legend .o::before { background: #17365d; }
+  .legend .s::before { background: #2f75b5; }
+  .legend .q::before { background: #2e7d32; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 20px 26px; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Automatic Room Lighting Controller</h1>
+  <p>Software simulation &mdash; press <strong>Run Simulation</strong> to show the output, or toggle the sensors manually.</p>
+</header>
+
+<main>
+  <section class="card top-grid">
+    <div>
+      <h2>Light Output (Q)</h2>
+      <div class="led-wrap">
+        <div id="led" class="led"></div>
+        <div>
+          <div class="led-label">LIGHT</div>
+          <div id="ledState" class="led-state off">OFF</div>
+          <div id="stepLabel" class="note">Step: &mdash;</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="runBtn" class="action">▶ Run Simulation</button>
+        <button id="nextBtn" class="action secondary">Next Step</button>
+        <button id="resetBtn" class="action ghost">Reset</button>
+      </div>
+    </div>
+
+    <div>
+      <h2>Sensor Inputs</h2>
+      <div class="switch-row">
+        <button id="toggleO" class="toggle">
+          <span class="name">Occupancy O</span><span id="oVal" class="val">0</span>
+          <div class="note">1 = person present</div>
+        </button>
+        <button id="toggleA" class="toggle">
+          <span class="name">Ambient A</span><span id="aVal" class="val">1</span>
+          <div class="note">0 = low light / dark</div>
+        </button>
+      </div>
+      <div id="conditionPill" class="pill hold" style="margin-top:12px;">HOLD</div>
+      <div id="conditionText" class="status-line">Retaining previous light state.</div>
+    </div>
+
+    <div>
+      <h2>Logic Being Simulated</h2>
+      <div class="equation">S = O · A'&nbsp;&nbsp;(SET / ON)</div>
+      <div class="equation">R = O'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(RESET / OFF)</div>
+      <div class="equation">Q(next) = S + R'·Q</div>
+      <div class="note">Valid OFF condition: room empty (<code>O = 0</code>).</div>
+      <div class="status-line"><b>S</b> = <span id="sVal">0</span> &nbsp; <b>R</b> = <span id="rVal">1</span> &nbsp; <b>Q(prev)</b> = <span id="prevVal">0</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Run Output / Event Log</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>t</th><th>O</th><th>A</th><th>S</th><th>R</th><th>Q(prev)</th><th>Q</th><th>Action</th><th>Observation</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <div id="equationNow" class="equation">Press Run Simulation or toggle an input to begin.</div>
+  </section>
+
+  <section class="card">
+    <h2>Digital Timing Waveforms</h2>
+    <div class="wave-wrap"><canvas id="wave" width="1000" height="250"></canvas></div>
+    <div class="legend">
+      <span class="o">O = Occupancy</span>
+      <span>A = Ambient Light</span>
+      <span class="s">S = Set</span>
+      <span>R = Reset</span>
+      <span class="q">Q = Light</span>
+    </div>
+  </section>
+
+  <section class="card two-col">
+    <div>
+      <h2>Combinational Truth Table</h2>
+      <table>
+        <thead><tr><th>O</th><th>A</th><th>S = O·A'</th><th>R = O'</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>RESET &mdash; empty, turn OFF</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>RESET &mdash; empty, turn OFF</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>SET &mdash; occupied and dark</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>HOLD &mdash; retain state</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>SR Latch Characteristic Table</h2>
+      <table>
+        <thead><tr><th>S</th><th>R</th><th>Q(next)</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>Q(prev)</td><td>Hold / retain</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>Reset / OFF</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>Set / ON</td></tr>
+          <tr><td>1</td><td>1</td><td>X</td><td>Invalid (never occurs)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Full Scenario Table (reference)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>t</th><th>O</th><th>A</th><th>S</th><th>R</th><th>Q</th><th>State</th><th>Observation</th></tr></thead>
+        <tbody id="scenarioBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>Software simulation only &mdash; no hardware implementation used.</footer>
+
+<script>
+  const steps = [
+    {t:0,  o:0, a:1, note:"Room empty, daylight -> light stays OFF"},
+    {t:1,  o:0, a:0, note:"Room empty, dark/night -> light stays OFF"},
+    {t:2,  o:1, a:0, note:"Person enters, dark -> light turns ON"},
+    {t:3,  o:1, a:0, note:"Person still present, dark -> light remains ON"},
+    {t:4,  o:1, a:1, note:"Ambient becomes bright -> HOLD (light remains ON)"},
+    {t:5,  o:1, a:1, note:"Still occupied, bright -> HOLD (light remains ON)"},
+    {t:6,  o:0, a:1, note:"Person leaves, bright -> light turns OFF"},
+    {t:7,  o:0, a:0, note:"Empty and dark again -> light stays OFF"},
+    {t:8,  o:1, a:0, note:"Person enters, dark -> light turns ON"},
+    {t:9,  o:0, a:0, note:"Person leaves, dark -> light turns OFF (valid OFF condition)"},
+    {t:10, o:1, a:1, note:"Person enters, bright room -> light stays OFF (no need)"},
+    {t:11, o:1, a:0, note:"Ambient becomes low while occupied -> light turns ON"}
+  ];
+
+  let state;
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function freshState() {
+    return {
+      o: 0, a: 1, q: 0, t: -1,
+      scenarioIndex: -1,
+      running: false,
+      history: [],
+      log: [],
+      last: null
+    };
+  }
+
+  function srNext(s, r, qPrev) {
+    // Q(next) = S + R'·Q, with S·R = 0 guaranteed by the design.
+    if (s === 1 && r === 1) return qPrev; // invalid case, not reachable here
+    return (s === 1 || (r === 0 && qPrev === 1)) ? 1 : 0;
+  }
+
+  function actionFor(s, r) {
+    if (s === 1 && r === 0) return "SET";
+    if (s === 0 && r === 1) return "RESET";
+    if (s === 0 && r === 0) return "HOLD";
+    return "INVALID";
+  }
+
+  function applyTransition(o, a, note, forcedT = null) {
+    const s = (o === 1 && a === 0) ? 1 : 0;
+    const r = (o === 0) ? 1 : 0;
+    const qPrev = state.q;
+    const qNext = srNext(s, r, qPrev);
+    const action = actionFor(s, r);
+
+    if (forcedT !== null) state.t = forcedT;
+    else state.t += 1;
+
+    state.o = o;
+    state.a = a;
+    state.q = qNext;
+    const equation = "Q(next) = " + s + " + " + (r === 0 ? "1" : "0") + "·" + qPrev + " = " + qNext;
+    state.last = {s, r, qPrev, qNext, action, note, equation};
+
+    const row = {t:state.t, o, a, s, r, q:qNext};
+    state.history.push(row);
+    if (state.history.length > 24) state.history.shift();
+
+    state.log.unshift({
+      t:state.t, o, a, s, r, qPrev, q:qNext, action, note,
+      equation: equation
+    });
+    if (state.log.length > 8) state.log.pop();
+
+    render();
+  }
+
+  function conditionMessage(s, r) {
+    if (s === 1 && r === 0) return "SET — occupied and dark: light turns ON.";
+    if (s === 0 && r === 1) return "RESET — room empty: valid OFF condition, light turns OFF.";
+    if (s === 0 && r === 0) return "HOLD — no valid OFF condition: retain previous light state.";
+    return "INVALID — does not occur in this design.";
+  }
+
+  function render() {
+    const last = state.last;
+    const s = last ? last.s : 0;
+    const r = last ? last.r : 1;
+    const q = state.q;
+    const qPrev = last ? last.qPrev : 0;
+    const action = last ? last.action : "HOLD";
+
+    $("led").classList.toggle("on", q === 1);
+    $("ledState").textContent = q === 1 ? "ON" : "OFF";
+    $("ledState").className = "led-state " + (q === 1 ? "on" : "off");
+    $("stepLabel").textContent = state.t < 0 ? "Step: —" : "Step: t = " + state.t;
+
+    $("oVal").textContent = state.o;
+    $("aVal").textContent = state.a;
+    $("toggleO").classList.toggle("active", state.o === 1);
+    $("toggleA").classList.toggle("active", state.a === 1);
+
+    $("sVal").textContent = s;
+    $("rVal").textContent = r;
+    $("prevVal").textContent = qPrev;
+
+    const pill = $("conditionPill");
+    pill.textContent = action;
+    pill.className = "pill " + action.toLowerCase();
+    $("conditionText").textContent = last ? conditionMessage(s, r) : "Retaining previous light state.";
+
+    if (last) {
+      $("equationNow").textContent = last.equation + "   |   Action: " + last.action + "   |   " + last.note;
+    }
+
+    $("logBody").innerHTML = state.log.map(e => `
+      <tr>
+        <td>${e.t}</td><td>${e.o}</td><td>${e.a}</td><td>${e.s}</td><td>${e.r}</td>
+        <td>${e.qPrev}</td><td><b>${e.q}</b></td>
+        <td><span class="pill ${e.action.toLowerCase()}">${e.action}</span></td>
+        <td>${e.note}</td>
+      </tr>`).join("");
+    if (!state.log.length) {
+      $("logBody").innerHTML = '<tr><td colspan="9">Press <b>Run Simulation</b> or toggle an input to begin.</td></tr>';
+    }
+
+    document.querySelectorAll("#scenarioBody tr").forEach(tr => {
+      tr.classList.toggle("active", Number(tr.dataset.t) === state.scenarioIndex);
+    });
+
+    drawWaveform();
+  }
+
+  function buildScenarioTable() {
+    $("scenarioBody").innerHTML = steps.map(step => {
+      const s = (step.o === 1 && step.a === 0) ? 1 : 0;
+      const r = (step.o === 0) ? 1 : 0;
+      const q = step.q;
+      return `<tr data-t="${step.t}">
+        <td>${step.t}</td><td>${step.o}</td><td>${step.a}</td><td>${s}</td><td>${r}</td>
+        <td><b>${q}</b></td><td>${q === 1 ? "ON" : "OFF"}</td><td>${step.note}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function drawWaveform() {
+    const canvas = $("wave");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const left = 62, right = W - 18, top = 34;
+    const rowH = 36, rows = 5;
+    const bottom = top + rows * rowH;
+    const count = state.history.length;
+    const n = Math.max(12, count);
+    const colW = (right - left) / n;
+
+    ctx.strokeStyle = "#d5dde5";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= n; i++) {
+      const x = left + i * colW;
+      ctx.beginPath();
+      ctx.moveTo(x, top - 8);
+      ctx.lineTo(x, bottom + 8);
+      ctx.stroke();
+    }
+
+    const signals = [
+      ["O", "o", "#17365d"],
+      ["A", "a", "#5b6570"],
+      ["S", "s", "#2f75b5"],
+      ["R", "r", "#6b7280"],
+      ["Q", "q", "#2e7d32"]
+    ];
+
+    signals.forEach(([label, key, color], k) => {
+      const base = top + k * rowH;
+      const high = base + 6;
+      const low = base + 24;
+      ctx.fillStyle = "#17365d";
+      ctx.font = "bold 13px -apple-system, Helvetica, Arial";
+      ctx.fillText(label, 20, base + 18);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      if (count === 0) {
+        ctx.beginPath();
+        ctx.moveTo(left, low);
+        ctx.lineTo(right, low);
+        ctx.stroke();
+        return;
+      }
+
+      let prev = null;
+      for (let i = 0; i < count; i++) {
+        const val = state.history[i][key];
+        const y = val === 1 ? high : low;
+        const xs = left + i * colW;
+        const xe = xs + colW;
+        ctx.beginPath();
+        ctx.moveTo(xs, y);
+        ctx.lineTo(xe, y);
+        ctx.stroke();
+
+        if (prev !== null && prev !== val) {
+          const yFrom = prev === 1 ? high : low;
+          const yTo = val === 1 ? high : low;
+          ctx.beginPath();
+          ctx.moveTo(xs, yFrom);
+          ctx.lineTo(xs, yTo);
+          ctx.stroke();
+        } else if (i === 0) {
+          ctx.beginPath();
+          ctx.moveTo(xs, low);
+          ctx.lineTo(xs, y);
+          ctx.stroke();
+        }
+        prev = val;
+      }
+    });
+
+    ctx.strokeStyle = "#17365d";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, bottom + 18);
+    ctx.lineTo(right, bottom + 18);
+    ctx.stroke();
+    ctx.fillStyle = "#5b6570";
+    ctx.font = "11px Helvetica, Arial";
+    const stepEvery = count > 12 ? 2 : 1;
+    for (let i = 0; i < count; i += stepEvery) {
+      const x = left + i * colW + (count <= 12 ? colW / 2 - 4 : 0);
+      ctx.fillText(String(state.history[i].t), x, bottom + 33);
+    }
+    ctx.font = "bold 12px Helvetica, Arial";
+    ctx.fillText("t", 20, bottom + 33);
+  }
+
+  async function runSimulation() {
+    if (state.running) return;
+    resetSimulation();
+    state.running = true;
+    $("runBtn").disabled = true;
+    $("nextBtn").disabled = true;
+    $("runBtn").textContent = "Running...";
+
+    for (const step of steps) {
+      state.scenarioIndex = step.t;
+      applyTransition(step.o, step.a, step.note, step.t);
+      await sleep(600);
+    }
+
+    state.running = false;
+    $("runBtn").disabled = false;
+    $("nextBtn").disabled = false;
+    $("runBtn").textContent = "✓ Simulation Complete";
+  }
+
+  function nextStep() {
+    if (state.running) return;
+    const next = state.scenarioIndex + 1;
+    if (next >= steps.length) return;
+    const step = steps[next];
+    state.scenarioIndex = next;
+    applyTransition(step.o, step.a, step.note, step.t);
+  }
+
+  function resetSimulation() {
+    state = freshState();
+    $("runBtn").textContent = "▶ Run Simulation";
+    $("runBtn").disabled = false;
+    $("nextBtn").disabled = false;
+    buildScenarioTable();
+    render();
+  }
+
+  function toggleInput(which) {
+    if (state.running) return;
+    state.scenarioIndex = -1;
+    if (which === "o") {
+      const o = state.o === 1 ? 0 : 1;
+      applyTransition(o, state.a, "Manual: O changed to " + o);
+    } else {
+      const a = state.a === 1 ? 0 : 1;
+      applyTransition(state.o, a, "Manual: A changed to " + a);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // Attach expected Q values to the scenario rows for the reference table.
+    let q = 0;
+    steps.forEach(step => {
+      const s = (step.o === 1 && step.a === 0) ? 1 : 0;
+      const r = (step.o === 0) ? 1 : 0;
+      q = srNext(s, r, q);
+      step.q = q;
+    });
+
+    $("runBtn").addEventListener("click", runSimulation);
+    $("nextBtn").addEventListener("click", nextStep);
+    $("resetBtn").addEventListener("click", resetSimulation);
+    $("toggleO").addEventListener("click", () => toggleInput("o"));
+    $("toggleA").addEventListener("click", () => toggleInput("a"));
+    resetSimulation();
+  });
+</script>
+</body>
+</html>

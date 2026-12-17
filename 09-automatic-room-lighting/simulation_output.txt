@@ -1,0 +1,43 @@
+=== Combinational Logic Truth Table (S, R) ===
+O A | S=O.A' R=O' | Meaning
+----+-----------+------------------------------------------
+0 0 |   0      1   | RESET: room empty -> turn OFF
+0 1 |   0      1   | RESET: room empty -> turn OFF
+1 0 |   1      0   | SET: occupied and dark -> turn ON
+1 1 |   0      0   | HOLD: occupied but bright -> retain state
+
+=== SR Latch (NOR) Characteristic Table ===
+S R | Q(next) | Action
+----+---------+--------
+0 0 |   Q(prev) | Hold
+0 1 |        0 | Reset (OFF)
+1 0 |        1 | Set (ON)
+1 1 |        X | Invalid
+
+=== Timing Simulation (Scenario) ===
+t  | O | A | S=O.A' | R=O' | Q(Light) | State | Note                                                        
+---+---+---+--------+------+----------+-------+-------------------------------------------------------------
+0  | 0 | 1 | 0      | 1    | 0        | OFF   | Room empty, daylight -> light stays OFF                     
+1  | 0 | 0 | 0      | 1    | 0        | OFF   | Room empty, dark/night -> light stays OFF                   
+2  | 1 | 0 | 1      | 0    | 1        | ON    | Person enters, dark -> light turns ON                       
+3  | 1 | 0 | 1      | 0    | 1        | ON    | Person still present, dark -> light remains ON              
+4  | 1 | 1 | 0      | 0    | 1        | ON    | Lights/ambient becomes bright -> HOLD (light remains ON)    
+5  | 1 | 1 | 0      | 0    | 1        | ON    | Still occupied, bright -> HOLD (light remains ON)           
+6  | 0 | 1 | 0      | 1    | 0        | OFF   | Person leaves, bright -> light turns OFF                    
+7  | 0 | 0 | 0      | 1    | 0        | OFF   | Empty and dark again -> light stays OFF                     
+8  | 1 | 0 | 1      | 0    | 1        | ON    | Person enters, dark -> light turns ON                       
+9  | 0 | 0 | 0      | 1    | 0        | OFF   | Person leaves, dark -> light turns OFF (valid OFF condition)
+10 | 1 | 1 | 0      | 0    | 0        | OFF   | Person enters, bright room -> light stays OFF (no need)     
+11 | 1 | 0 | 1      | 0    | 1        | ON    | Ambient becomes low while occupied -> light turns ON        
+
+=== Requirement Checks ===
+[PASS] ON when occupied and ambient low (t=2)
+[PASS] Retains ON while occupied+dark (t=3)
+[PASS] Retains state until valid OFF (t=4 bright but occupied)
+[PASS] Turns OFF when room empty (t=6)
+[PASS] Stays OFF when empty and dark (t=7)
+[PASS] Turns OFF when person leaves in dark (t=9)
+[PASS] No ON when occupied but bright (t=10)
+[PASS] Turns ON when ambient goes low while occupied (t=11)
+
+ALL CHECKS PASSED
