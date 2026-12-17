@@ -148,7 +148,14 @@ python3 serve.py   # http://127.0.0.1:8779/
 
 ## Backend API (detailed repo data, no guessing)
 
-Serves `repo_details.json` (keep it updated when repos change):
+Serves `repo_details.json` (keep it updated when repos change). You can refresh repo metadata (stars/forks/topics/language/urls/descriptions) with:
+
+```bash
+python3 scripts/sync_repo_details.py
+```
+(uses `gh` CLI; preserves manual frontend/backend/architecture/how_to_run fields by slug.)
+
+
 
 ```bash
 cd backend

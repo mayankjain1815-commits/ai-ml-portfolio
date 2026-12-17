@@ -122,7 +122,24 @@ function applyFilter(){
       return blob.includes(q);
     });
   }
-  document.getElementById("grid").innerHTML = list.map(card).join("") || "<p class='hint'>No results.</p>";
+  const grid = document.getElementById("grid");
+  if (!list.length){
+    grid.innerHTML = "<p class='hint'>No results.</p>";
+    return;
+  }
+  // Group by category (tree-like sections)
+  const groups = new Map();
+  for (const r of list){
+    const g = r.category || "Other";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(r);
+  }
+  const order = Array.from(groups.keys()).sort((a,b)=>a.localeCompare(b));
+  let html = "";
+  for (const g of order){
+    html += `<section style="grid-column:1/-1;margin:6px 0 2px;"><h2 style="font-size:1.1rem;margin:18px 0 8px;color:var(--cyan);letter-spacing:.02em;">${esc(g)}</h2><div class="grid">${groups.get(g).map(card).join("")}</div></section>`;
+  }
+  grid.innerHTML = html;
 }
 
 async function load(){
@@ -135,12 +152,11 @@ async function load(){
     if(!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     ALL = data.all_repos || [];
-    // categories
     const cats = Array.from(new Set(ALL.map(r => r.category).filter(Boolean))).sort();
     const sel = document.getElementById("cat");
     sel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
     applyFilter();
-    status.textContent = `Loaded ${ALL.length} repos from ${API}`;
+    status.textContent = `Loaded ${ALL.length} repos from ${API} (grouped by category)`;
   }catch(e){
     status.textContent = "Failed to load.";
     err.style.display = "block";
