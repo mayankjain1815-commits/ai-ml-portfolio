@@ -138,6 +138,13 @@ This repo is a clone of `ai-ml-portfolio` with the frontend replaced by the 3D A
 
 The site is published from `mayankjain1815-commits/mayankjain1815-commits.github.io` (built static output). This repo is the source of truth for `portfolio.config.json`, `repo_details.json`, `repo_viewer.html` and `scripts/sync_repo_details.py`. A user-page repo is used instead of a project Pages path so the built site's root-relative assets and routes (`/about`, `/work/:slug`) resolve correctly.
 
+**Publish updates to the live site:**
+```bash
+python3 scripts/sync_repo_details.py   # refresh repo metadata (optional)
+node scripts/apply-config.mjs          # re-apply portfolio.config.json to built assets
+bash scripts/publish-pages.sh          # copy static output to the Pages repo
+```
+
 **Local (full working condition):**
 ```bash
 python3 serve.py                 # http://127.0.0.1:8779/  (Atrium + repo viewer)
