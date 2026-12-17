@@ -1,2 +1,2 @@
-flask>=3.0
-pytest>=8.0
+# Optional: no third-party deps required (uses stdlib only)
+# If you later add CORS middleware or validation, add them here.

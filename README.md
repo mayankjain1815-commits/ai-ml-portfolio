@@ -1,125 +1,179 @@
-# AI/ML Project Portfolio
+> **Restored AI/ML portfolio:** the original Solar Atlas portfolio is back as this repo's front door, and every commit from both past repos is preserved in one history. See [RESTORED.md](RESTORED.md) for the full merge record. The live 3D Atrium remains at https://mayankjain1815-commits.github.io/.
 
-[![tests](https://github.com/mayankjain1815-commits/ai-ml-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/mayankjain1815-commits/ai-ml-portfolio/actions/workflows/tests.yml)
+# Mayank Jain — Portfolio (3D Atrium)
 
-<p align="center">
-  <img src="assets/portfolio-hero.gif" alt="Animated solar system: ten concept planets orbit close to a bright core while 23 repository planets follow eight wider orbit bands, each with textured surfaces, rings and moons" width="720">
-</p>
+**Backend & AI/ML Engineer · Bangalore, India · `Asia/Kolkata`**
+- **Email:** mayankjain1815@gmail.com
+- **GitHub:** https://github.com/mayankjain1815-commits
 
-> Eight self-contained AI/ML projects — complex enough to impress, simple enough to explain out loud in two minutes. Every project runs **fully offline in demo mode**; the Python projects upgrade to real LLM calls the moment a `GEMINI_API_KEY` is set.
+This repo hosts a **3D WebGL atrium portfolio** (built from the [3d-atrium-portfolio-template](https://github.com/pavanjoshi914/3d-atrium-portfolio-template) by Pavan Joshi), customized for Mayank Jain. The atrium scene is the curated front door (4 featured slots); every repo below stays live and linked — nothing is removed.
 
-Built from scratch (no langchain, no streamlit, no SDK wrappers) so every design decision is mine to explain and defend — the mechanics are the point.
+- **Local preview:** `python3 serve.py` → http://127.0.0.1:8779/ (SPA fallback enabled)
+- **Content source:** `portfolio.config.json` → re-apply with `node scripts/apply-config.mjs`
+- **All prior commits preserved:** this repo is a clone of the original `ai-ml-portfolio` with the frontend swapped to the Atrium build, so commit history stays continuous.
 
-### Under the hood
+---
 
-<p align="center">
-  <img src="assets/portfolio-systems.gif" alt="Three live animated systems: an interactive particle constellation, a rotating wireframe threat globe with radar sweep, and a neural activation graph with signals propagating between layers" width="900">
-</p>
+## Featured on the atrium landing page (4 visual slots)
 
-| System | What it actually does |
-|--------|-----------------------|
-| **Particle constellation** | Depth-projected nodes with proximity links, front-layer glow and cursor parallax — O(n²) proximity pass on a 72-node field, no physics library. |
-| **Threat globe** | A lat/lon wireframe sphere projected in software, rotating with a radar sweep and six pulsing sensor positions. |
-| **Activation graph** | Signals travelling across weighted 4→6→6→3 layers with per-node activation pulses — the shape of every project in this repo. |
+| Slot | Project | Language | What it is | Live / source |
+|------|---------|----------|------------|---------------|
+| `btq` | **OmniRoute** | TypeScript | Unified AI proxy/router across 291 LLM providers, automatic fallback, quota pooling, cost control, ~1.53B free tokens/month budgeting. | github.com/mayankjain1815-commits/OmniRoute |
+| `shield-tower` | **Strix** | Python | AI-powered security agent that scans codebases and PRs for vulnerabilities in CI/CD (agent-driven, not regex walls). | github.com/mayankjain1815-commits/strix |
+| `bynar` | **sih-main (SIH 2026)** | Python / FastAPI / React / XGBoost | District-level weather forecast verification with SHAP explanations — SIH 2026 PS 26079, national round. | github.com/mayankjain1815-commits/sih-main (fork of upstream Bhushan2318/sih-main) |
+| `map` | **AI/ML Portfolio (source)** | Python / Flask / pytest / Node 22 / React | Eight self-contained AI/ML projects + Flask Word Atlas API, offline-first demos, 254 tests, CI. | github.com/mayankjain1815-commits/ai-ml-portfolio |
 
-All three are hand-written canvas systems: no WebGL, no libraries, no external assets. The palette is **aurora neon** — obsidian navy `#060918` / `#0D1430`, electric cyan `#2DE7FF`, hot magenta `#FF42C6`, acid lime `#C4FF4D`, violet `#8E64FF` and ice white `#E9F2FF`.
+> The template has 4 visual slots (`btq`, `shield-tower`, `bynar`, `map`). The full repo list (all 26 public repos) and per-repo frontend/backend/architecture details are below.
 
-The animated versions above are GIFs because GitHub strips `<script>` and `<canvas>` from Markdown. The real interactive versions — pointer parallax, offscreen pausing, reduced-motion support — live on the self-contained [landing page](index.html).
+---
 
-### Solar Atlas — the backend behind 33 worlds
+## All public repositories — frontend, backend & architecture
 
-The [landing page](index.html) is now a solar system. The **ten concept words** orbit as inner planets and **23 public repositories** orbit further out across eight wider bands. One deterministic star drives the whole layout: every orbit radius, period, inclination, eccentricity, texture, ring and moon count comes from the record slug. Click a planet in the canvas or a chip in the catalog and a detail panel opens with both the record and its measured orbital results. A read-only Flask API in [`backend/`](backend/README.md) owns every record; the page carries the same data as embedded JSON so it still works with the server off or on a static host.
+Below is every public repo under `mayankjain1815-commits` plus the team SIH repo, with accurate language, license, stars, last activity, and a short architecture summary.
 
+### AI/ML portfolio (this repo's origin) — `ai-ml-portfolio`
+
+Eight self-contained AI/ML projects built from scratch (no langchain, no Streamlit, no SDK wrappers), offline-first demo mode with real Gemini upgrade path, 254 tests, CI on Python 3.13.
+
+**Backend:** Flask Word Atlas API (`backend/word_atlas`) — deterministic 33-world layout, read-only API, embedded offline JSON fallback, cross-system search, aurora-neon theme. Runs `python -m word_atlas` on port 5110.
+**Frontend:** `index.html` — previously an Action Spiral / solar-system canvas; now replaced by this 3D Atrium site. The eight projects each have their own tiny frontend where relevant.
+
+| # | Project (folder) | Stack | Port | What it does | Architecture |
+|---|------------------|-------|------|--------------|--------------|
+| 01 | `01-orbit-voice-assistant` | Python, Flask, Web Speech API | 5101 | Voice-first browser assistant: mic/text in, spoken replies out, ReAct tool loop over a safe tool registry (calculator via `ast`, notes, file read, app allowlist). | Browser (Web Speech) → Flask `POST /api/chat` → deterministic `DemoBrain` (intent → slots → tool dispatch) or Gemini ReAct loop → tools (`ast`-whitelisted calculator, allowlisted `read_file`/`open_app`) → JSON notes persisted to `runs/notes.json`. Demo and LLM brains share one pipeline; honest fallback on failure. |
+| 02 | `02-crew-engine` | Python | — | From-scratch multi-agent framework: sequential, supervisor, reflective crews on a shared blackboard. | Blackboard shared memory (cited facts + messages + artifacts); agents never talk directly, only post to the board; JSON tool-calling loop; deterministic demo brains (source-cited extraction, 4-axis rubric critic) or Gemini upgrade; `--trace` audit log. |
+| 03 | `03-rag-studio` | Python | — | RAG built by hand: chunk → TF-IDF or Gemini embedding index → retrieve (cosine + MMR) → answer with `[n]` citations → eval (recall@k, MRR, faithfulness, latency). | Boundary-aware chunker with provenance; two interchangeable index modes (offline TF-IDF vs Gemini dense); query rewriting (offline thesaurus / online Gemini); MMR re-ranking; interactive REPL chat; eval harness writing `evals/report.json`. |
+| 04 | `04-model-watch` | Python, Flask, matplotlib | 5104 | MLOps monitoring: PSI + KS drift detection by hand, versioned model registry, 60-day production simulation, alert dedup, Flask dashboard. | Train side (logistic regression vs random forest, ROC-AUC winner, pickled + SHA-256 manifest) → simulate side (normal → covariate drift → concept drift, labels 2 days late) → detect side (PSI vs training quantiles, KS from empirical CDFs, `ok/warn/alert`, sliding 14-day slope) → Flask dashboard + JSON APIs + CLI report. |
+| 05 | `05-skill-forge` | Python | — | Agent skills system: `SKILL.md` playbooks, list/search/pick/pack/run/install, token-budget prompt packing visible. | Selector (keyword/LLM) → packer (token budget) → runner (action/LLM); 9 skills (6 executable + 3 model-guided); `install` upgrades built-in namesakes. |
+| 06 | `06-gh-activity-forge` | Python | — | Generates realistic GitHub contribution years as hand-rendered SVG (GitHub's exact 5-green palette), with opt-in warned fake-commit emitter. | CLI (argparse) → profile generator (random/streak/custom, seed-reproducible) → hand SVG renderer (53×7 cells, tooltips, legend) → artifacts (`contribution.svg`, `activity.json`, `summary.md`, `report.html`); `--emit-git-script` writes backdated `--allow-empty` commits with warning header. |
+| 07 | `07-disaster-watch` | Python, Flask | 5107 | Forecast-driven disaster monitoring: rule-weighted risk scoring (flood/cyclone/heat/storm), dedup alerts, authority dashboard. | `forecast_gen` → `risk_model` (weighted thresholds → risk index 0–100, levels low/moderate/high/critical) → `alert_engine` (threshold-crossing, dedup by area+type) → `incident_log` → Flask dashboard with live panels + JSON APIs. |
+| 08 | `08-sentinel-iot` | Node 22, Express 5, `node:sqlite`, `ws`, React 19, Vite 7, Leaflet | 5108 / 5109 | End-to-end IoT early-warning for 3-node ESP32/LoRa network: telemetry → risk engine → alerts → command console (acknowledge, evacuate, siren test). | ESP32 → LoRa gateway → HTTP POST / WebSocket → validation → SQLite → deterministic risk engine (flood/landslide/AQI/heat, terrain weighting, compound-hazard bonus, SOS override) → alert dedup/escalation/auto-resolution → WebSocket snapshot push + REST fallback → Leaflet offline vector map → authority console + immutable incident audit log + CSV export. |
+
+### Standalone repositories
+
+| Repo | Language | License | Stars | What it is | Architecture |
+|------|----------|---------|-------|------------|--------------|
+| **OmniRoute** | TypeScript | MIT | 7 | Unified AI proxy/router: one OpenAI-compatible endpoint across 291 providers / 516 models, auto-fallback, quota pooling, cost control, ~1.53B free-token budgeting. | RTK + Caveman stacked compression (15–95% token savings, ~89% avg); 43 provider pools; live `/dashboard/free-tiers` used/remaining; pool-dedupe methodology audited biweekly; 19 routing strategies. |
+| **Strix** | Python | Apache 2.0 | 5 | AI-powered security agent scanning codebases/PRs for vulnerabilities in CI/CD. | Agent-driven pentesting: reconnaissance → exploitation → validation via real PoCs (not regex false positives); multi-agent orchestration; GitHub Actions CI/CD integration. Upstream original: usestrix/strix (strix.ai). |
+| **Agent-Memory-Guard** | Python | Apache 2.0 | 5 | Runtime defense against AI memory poisoning that survives context resets. | Memory writes treated as untrusted boundary; poisoning detection after reset; explicit, testable offline policy decisions. |
+| **Agent-Wallet-SDK** | TypeScript | MIT | 5 | Non-custodial multi-chain financial SDK for autonomous AI agents. | Agent-safe wallet primitives (no custody handoff); multi-chain interface behind one SDK surface; guard rails in the API itself. |
+| **CITADEL** | JavaScript | MIT | 5 | Open-source operating layer for Claude Code / OpenAI Codex — routes and hardens agent requests against real repos. | Agent requests routed through one hardened control plane; pre-execution checks against the real repository; dependency/workflow alerts guarded in CI. |
+| **CleanConnect** | JavaScript | MIT | 1 | Verified waste collection: QR + GPS pickup verification, Civic Points, driver routes, admin analytics. | Pickup proof → civic reward loop; driver routes + admin analytics share one data model. |
+| **Doclify** | Python | AGPL-3.0 | 5 | AI agent that documents codebases by scanning and building per-file structured context. | AST-based repo scan; per-file structured context generated from real code (not guessed prose); inspectable, versionable output. |
+| **Feature-Engine** | Python | BSD-3-Clause | 6 | Python feature-engineering transformers for ML pipelines. | Composable transformers; explicit (not hidden) selection; library-first, usable outside its motivating demo. |
+| **jarvis-mac** | Python | — | 1 | Local assistant experiments for macOS. | Agent loops against desktop context; code-is-documentation. |
+| **Marketinsight** | Python | GPL-3.0 | 5 | Conversational stock-market analysis over financial data. | Retrieval + reasoning layer explaining each insight; source shown behind every insight. |
+| **MirrorGPT** | Python | — | 5 | Personalized agent mirroring user's facts, speaking style, voice. | Agent profile from user facts/style; voice + text on one pipeline; deterministic fallback with no key. |
+| **Movie-Recommendation-System** | Jupyter Notebook | GPL-3.0 | 6 | Personalized movie suggestions from interaction history. | Classic recommendation notebook; data-to-product bridge. |
+| **n8n** | TypeScript | Other | 4 | Self-hosted AI agent/workflow platform (clone maintained independently). | Workflow automation with AI agents; self-hosted or cloud. |
+| **Next-Role** | Python | MIT | 5 | CV + job description → tailored resume, interview prep, day-of battlecard. | Role context retrieved before drafting; one grounded context bundle → resume + prep + battlecard. |
+| **sentinel-iot-disaster-command** | JavaScript | — | 1 | Standalone IoT early-warning command repo (upstream of portfolio project 08). | Three-node ESP32/LoRa early-warning concept; companion to portfolio 08 (bug fixes live in portfolio copy). |
+| **ShoppingGPT** | HTML | MIT | 4 | AI shopping assistant with natural-language flow. | Intent → action in a small frontend; deliberately simple and readable. |
+| **sih-main** | Python | — | 5 | District-level weather forecast verification with SHAP (SIH 2026 PS 26079, MoES). | **Fork of upstream `Bhushan2318/sih-main` (MIT, Python)** — synced to upstream `28fc079`. XGBoost + FastAPI + React; explains where/why forecasts bust; SHAP explainability. |
+| **strix** | Python | Apache 2.0 | 5 | (See Standalone — AI security scanning agent.) | Agent-driven code/PR vulnerability scanning in CI/CD pipelines. |
+| **Synapse** | Python | GPL-3.0 | 4 | Daily news/content aggregation (independently maintained clone). | Signal processing over messy real-world feeds; aggregated daily view. |
+| **TrustBoost-PII-Sanitizer** | HTML | MIT | 6 | PII inspection layer between agents and LLMs. | Sits on agent→model boundary; detects + sanitizes raw PII before egress; simple-to-describe, hard-to-skip safety rule. |
+| **mayankjain1815-commits** | — | MIT | 6 | Profile README: TypeScript AI infrastructure, agents, tooling; inline aurora-neon WebP showcases; live shields.io badges querying GitHub. | Markdown + shields.io; aurora palette carried from portfolio into profile. |
+| **aera-1** | SystemVerilog | — | 1 | Open AI-native 6G PHY receive tile — model to bit-exact RTL to measured sky130 area. | PHY receive tile RTL; AI-native 6G physical layer. |
+
+### Upstream note — `sih-main` (SIH 2026)
+
+`mayankjain1815-commits/sih-main` is a **fork of `Bhushan2318/sih-main`** (the upstream original, MIT licensed, Python). I synced mayank's fork to upstream commit `28fc079` so it tracks the original. It covers SIH 2026 problem statement 26079 (Ministry of Earth Sciences / NCMRWF): district-level weather forecast bust prediction with XGBoost + FastAPI + React, explained via SHAP, selected for the national round.
+
+---
+
+## How to run everything
+
+**Atrium portfolio (this repo, landing page):**
 ```bash
-cd backend && python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m word_atlas           # http://127.0.0.1:5110
-.venv/bin/python -m pytest -q            # 116 offline tests
-curl -s http://127.0.0.1:5110/api/solar
-curl -s http://127.0.0.1:5110/api/solar/words/rag
-curl -s http://127.0.0.1:5110/api/solar/repos/omniroute
-curl -s http://127.0.0.1:5110/api/stats
+python3 serve.py          # http://127.0.0.1:8779/
 ```
 
-- **Planet records:** each world reports catalogue id, orbit band, orbit radius, period, diameter, inclination, eccentricity, texture, temperature, moons and ring tilt — deterministic UI metadata, explicitly labelled as not astronomy.
-- **Word records:** definition, why it matters, pipeline, real code anchors, commands, interview answer, pitfalls, tests, related words and linked repos.
-- **Repo records:** description, stack, highlights, GitHub URL, star/language snapshot, linked words, related repos, canvas systems and a clone command.
-- **Search + stats:** `/api/search?q=` spans both classes; `/api/solar`, `/api/solar/stats`, `/api/stats`, `/api/timeline`, `/api/languages` and `/api/categories` power the stat strip, search and catalog.
-- **One palette:** the old Christmas skin and snow effect are gone. `/api/themes` now serves only the aurora palette that drives the solar canvas and the three systems below.
-
-CORS is open so the page works from `file://` too, and the embedded fallback renders instantly before any fetch resolves.
-
-## The projects
-
-| # | Project | What it is | Demo command |
-|---|---------|------------|--------------|
-| 01 | **Orbit Voice Assistant** | Voice-first browser assistant: Web Speech API frontend, rule-based NLU (intent → slots → tools), AST-safe calculator, persistent notes, app allowlist. ReAct tool loop over the same tools in LLM mode. Flask, port **5101**. | `python -m orbit_voice_assistant` |
-| 02 | **Crew Engine** | A multi-agent framework from scratch: sequential, supervisor, and reflective crews sharing a blackboard (cited facts + artifacts + audit trace). Deterministic demo brains; JSON tool-calling loop with Gemini. 4-doc corpus included. | `python -m crew_engine demo --trace` |
-| 03 | **RAG Studio** | Retrieval-augmented generation, hand-built: chunking, TF-IDF index, retrieval, generation, and an eval harness (recall@k, MRR, faithfulness). | `python -m rag_studio demo` |
-| 04 | **Model Watch** | MLOps monitoring: population-stability-index and KS drift detection by hand, sliding-window alerts, model registry, training + simulation + dashboard (Flask, port **5104**) + CLI reports. | `python -m model_watch demo` |
-| 05 | **Skill Forge** | An agent skill system: `SKILL.md` frontmatter + body parsing (a tiny YAML-ish subset, no PyYAML), a keyword selector plus an LLM router, token-budget prompt packing, and a CLI to list, search, pick, pack, run, and install skills. 9 bundled skills, 57 tests. | `python -m skill_forge demo` |
-| 06 | **GH Activity Forge** | GitHub contribution-graph generator: seeded activity profiles (Poisson/streaks/vacations), a hand-built SVG renderer with GitHub's exact palette, report bundle, and an *opt-in, loudly-warned* fake-commit script emitter. | `python -m gh_activity_forge --year 2026` |
-| 07 | **Disaster Watch** | Forecast-driven disaster monitoring: deterministic hourly forecasts, rule-weighted risk scoring (flood/cyclone/heat/storm), deduplicated alerts and an authority dashboard with JSON APIs (port **5107**). 5 tests. | `python -m disaster_watch demo` |
-| 08 | **SENTINEL · IoT Command** | End-to-end early warning for a three-node ESP32/LoRa network: validated telemetry into `node:sqlite`, transparent 0–100 risk engine, alert escalation, WebSocket push, offline vector map, authority console, incident audit log. Node 22+, React 19, Vite 7. 38 tests. | `npm run dev` |
-
-## The one idea that unifies them
-
-**Demo mode is a parallel implementation, not a stub.** Every Python project ships a deterministic, rule-based brain that performs the *same pipeline* the LLM performs — real extraction, real rubric scoring, real retriever math — so the whole portfolio runs offline, in CI, and in a live demo with zero keys. Set a `GEMINI_API_KEY` in any Python project's `.env` and the same code upgrades to real model calls with an honest fallback. The two operations projects use seeded forecast / telemetry streams for the same reason: every number is reproducible. Ask any project what it would do with a key or a live feed and the answer is architectural, not aspirational.
-
-## Repo layout
-
-```
-.
-├── 01-orbit-voice-assistant/   Flask app + Web Speech frontend (port 5101)
-├── 02-crew-engine/             multi-agent crews on a blackboard
-├── 03-rag-studio/              RAG pipeline + eval harness
-├── 04-model-watch/             drift detection + model registry (port 5104)
-├── 05-skill-forge/             agent skill system
-├── 06-gh-activity-forge/       contribution-graph generator
-├── 07-disaster-watch/          forecast + risk scoring dashboard (port 5107)
-├── 08-sentinel-iot/            ESP32/LoRa command platform (Node 22, ports 5108/5109)
-├── backend/                    Flask atlas API + 116 offline tests
-│   ├── sync_index.py            refreshes index.html's embedded JSON snapshots
-│   └── word_atlas/
-│       ├── data.py              source of truth for the 10 concept words
-│       ├── repos.py             source of truth for the 23 repository worlds
-│       ├── solar.py             deterministic 33-world layout and orbit stats
-│       └── themes.py            the remaining aurora palette
-├── .github/workflows/tests.yml CI: 8 Python suites (3.13) + SENTINEL tests/build (Node 22)
-├── docs/
-│   ├── BUILD_SPEC.md           shared conventions for projects 01–06
-│   └── LEARNING_GUIDE.md       interview prep: Q&A per project
-├── assets/                     animated GIF showcase rendered inline on GitHub
-│   ├── portfolio-hero.gif       solar system: 33 textured worlds on 13 orbit bands
-│   └── portfolio-systems.gif    three canvas systems (48 frames)
-├── .venv/                      shared Python 3.13 environment (gitignored)
-├── index.html                  solar canvas, catalog, detail panels, search and stats
-└── README.md                   you are here
-```
-
-Each project is self-contained: its own `README.md`, `.env.example`, `.gitignore`, and `tests/` — no imports across projects. Projects 01–07 ship `requirements.txt` and share the root venv; project 08 is a Node app with its own `package.json` / `package-lock.json`.
-
+**Word Atlas backend (Flask API, preserved in `backend/`):**
 ```bash
-# one venv for the Python projects
-python3.13 -m venv .venv && .venv/bin/pip install -r 01-orbit-voice-assistant/requirements.txt
+cd backend
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m word_atlas   # http://127.0.0.1:5110
+.venv/bin/python -m pytest -q    # offline tests
+```
 
-# tests for any Python project (all offline)
+**Any AI/ML project (01–07, offline, no key needed):**
+```bash
 cd 01-orbit-voice-assistant && ../.venv/bin/python -m pytest -q
-cd ../07-disaster-watch && ../.venv/bin/python -m pytest -q
-
-# a live demo of any project (no API key needed)
-cd ../02-crew-engine && ../.venv/bin/python -m crew_engine demo --trace
-cd ../07-disaster-watch && ../.venv/bin/python -m disaster_watch demo
-
-# the Node project (Node 22+)
-cd ../08-sentinel-iot && npm ci && npm test && npm run dev
+../.venv/bin/python -m orbit_voice_assistant   # port 5101
+# e.g. model watch dashboard: ../.venv/bin/python -m model_watch dashboard   # port 5104
+# e.g. disaster watch:  ../.venv/bin/python -m disaster_watch dashboard      # port 5107
 ```
 
-CI runs every suite on push/PR: eight Python suites on 3.13 (including the Solar Atlas backend's 116 tests) and SENTINEL's tests plus production build on Node 22.
+**SENTINEL IoT (project 08, Node 22+):**
+```bash
+cd 08-sentinel-iot && npm ci && npm test && npm run dev   # ports 5108 / 5109
+```
 
-## Interview framing
+**Real LLM mode (optional, any Python project):**
+```bash
+cp .env.example .env   # set GEMINI_API_KEY
+```
 
-This portfolio is built to hold up in a technical interview. For every project: *what's the 2-minute story, which part was hardest, and where's the code that proves it.* The [learning guide](docs/LEARNING_GUIDE.md) contains the Q&A I rehearsed for each project, along with the follow-ups an interviewer is likely to ask.
+---
 
-## License & credit
+## Commit history & continuity
 
-Learning portfolio. All code, corpus articles, and data files are original or freely licensed (see each project's README). Inspired-by sources are credited per project — the point of a rebuild is that you understand what you ship.
+This repo is a clone of `ai-ml-portfolio` with the frontend replaced by the 3D Atrium build. **All prior commits are preserved** and the Atrium changes are added on top — so your GitHub contribution graph and commit history stay continuous (nothing was reset or removed).
+
+`REPO_AUDIT.md` remains untracked (not committed), per policy. No license was added to this customized content beyond the template's existing MIT `LICENSE`.
+
+---
+
+## License & attribution
+
+- Customized site content: © Mayank Jain.
+- 3D Atrium template: MIT (see `LICENSE`, originally from pavanjoshi914/3d-atrium-portfolio-template).
+- Individual projects carry their own licenses (listed in the table above).
+
+---
+
+## Live portfolio
+
+**Live 3D Atrium:** https://mayankjain1815-commits.github.io/  
+**All 26 repos (grouped, full frontend/backend/architecture):** https://mayankjain1815-commits.github.io/repo_viewer.html
+
+The site is published from `mayankjain1815-commits/mayankjain1815-commits.github.io` (built static output). This repo is the source of truth for `portfolio.config.json`, `repo_details.json`, `repo_viewer.html` and `scripts/sync_repo_details.py`. A user-page repo is used instead of a project Pages path so the built site's root-relative assets and routes (`/about`, `/work/:slug`) resolve correctly.
+
+**Publish updates to the live site:**
+```bash
+python3 scripts/sync_repo_details.py   # refresh repo metadata (optional)
+node scripts/apply-config.mjs          # re-apply portfolio.config.json to built assets
+bash scripts/publish-pages.sh          # copy static output to the Pages repo
+```
+
+**Local (full working condition):**
+```bash
+python3 serve.py                 # http://127.0.0.1:8779/  (Atrium + repo viewer)
+python3 backend/server_8780.py   # http://127.0.0.1:8780  (optional JSON API)
+```
+
+> GitHub profile/repo READMEs cannot execute the Three.js scene. The hosted site and the local server above are the working Atrium; READMEs are the authoritative text/JSON backup.
+
+## Backend API (detailed repo data, no guessing)
+
+Serves `repo_details.json` (keep it updated when repos change). You can refresh repo metadata (stars/forks/topics/language/urls/descriptions) with:
+
+```bash
+python3 scripts/sync_repo_details.py
+```
+(uses `gh` CLI; preserves manual frontend/backend/architecture/how_to_run fields by slug.)
+
+
+
+```bash
+cd backend
+python3 server.py   # http://127.0.0.1:8778
+```
+
+- `GET /api/health`
+- `GET /api/featured` — the 4 Atrium slots (OmniRoute, Strix, sih-main, AI/ML Portfolio) with full fields
+- `GET /api/repos` — featured list + note
+- `GET /api/repo/<slug>` — e.g. `/api/repo/OmniRoute`, `/api/repo/strix`, `/api/repo/sih-main`, `/api/repo/ai-ml-portfolio`
+
+**Data contract (what you get per repo):** `title`, `repo`, `url`, `upstream` (if any), `language`, `license`, `stars`, `forks`, `topics`, `summary`, `frontend`, `backend`, `architecture`, `how_to_run`, plus `slot` context. Update `repo_details.json` whenever GitHub stats or project details change so the Atrium never shows stale/wrong info.

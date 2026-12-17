@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mayankjain1815-commits.github.io/sitemap.xml
