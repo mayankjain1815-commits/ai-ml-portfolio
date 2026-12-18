@@ -65,6 +65,8 @@ npm start
 # open http://localhost:5108
 ```
 
+**Live published demo:** https://operations-reload-audit-investment.trycloudflare.com (Cloudflare tunnel to this machine; valid while the tunnel process runs). The ESP32 gateway posts to the same URL at `/api/v1/telemetry` using `X-Gateway-Key`.
+
 On first boot the database is created and seeded with three nodes, ~37 history points per node, three alerts and a populated incident log. The simulator is **on by default** and emits a new reading for all three nodes every 4 seconds.
 
 ### Useful commands

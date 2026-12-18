@@ -113,11 +113,11 @@ Set:
 ```cpp
 #define WIFI_SSID            "site-wifi"
 #define WIFI_PASSWORD        "…"
-#define SENTINEL_URL         "http://192.168.1.50:5108"
+#define SENTINEL_URL         "https://operations-reload-audit-investment.trycloudflare.com"
 #define SENTINEL_GATEWAY_KEY "gw-sentinel-demo-key"
 ```
 
-`SENTINEL_GATEWAY_KEY` must equal the server's `GATEWAY_KEY`. `SENTINEL_URL` must be reachable from the gateway WiFi network. For production use an HTTPS URL and add a `WiFiClientSecure` with the deployment CA—plain HTTP is only appropriate on an isolated control-room LAN.
+`SENTINEL_GATEWAY_KEY` must equal the server's `GATEWAY_KEY`. The published HTTPS URL above is the live demo website; the gateway automatically uses `WiFiClientSecure` for `https://` endpoints (`setInsecure()` for the demo—pin the CA for production). Fill in your WiFi SSID/password in `secrets.h` before flashing. Verified end-to-end with a test packet accepted at `/api/v1/telemetry`.
 
 The gateway:
 

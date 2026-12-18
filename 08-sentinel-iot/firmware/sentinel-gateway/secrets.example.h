@@ -4,8 +4,9 @@
 #define WIFI_SSID        "your-wifi-ssid"
 #define WIFI_PASSWORD    "your-wifi-password"
 
-// Base URL of the SENTINEL server. Use an HTTPS URL in production.
-#define SENTINEL_URL     "http://192.168.1.50:5108"
+// Published SENTINEL dashboard (Cloudflare quick tunnel). The gateway sketch
+// automatically uses WiFiClientSecure for https:// URLs.
+#define SENTINEL_URL     "https://operations-reload-audit-investment.trycloudflare.com"
 
 // Must match GATEWAY_KEY in the server's .env.
 #define SENTINEL_GATEWAY_KEY "gw-sentinel-demo-key"

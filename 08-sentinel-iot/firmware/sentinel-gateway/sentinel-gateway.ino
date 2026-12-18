@@ -16,6 +16,7 @@
 #include <SPI.h>
 #include <LoRa.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <time.h>
@@ -212,7 +213,15 @@ void flushBatch() {
   const String endpoint = String(SENTINEL_URL) + "/api/v1/telemetry";
   http.setTimeout(12000);
   http.setReuse(false);
-  if (!http.begin(endpoint)) {
+
+  // HTTPS is used when SENTINEL_URL is a published https:// endpoint.
+  // setInsecure() keeps the demo simple; pin the CA for a real deployment.
+  WiFiClientSecure secureClient;
+  WiFiClient plainClient;
+  const bool useTls = endpoint.startsWith("https://");
+  if (useTls) secureClient.setInsecure();
+  const bool started = useTls ? http.begin(secureClient, endpoint) : http.begin(plainClient, endpoint);
+  if (!started) {
     Serial.println("[http] unable to open connection");
     return;
   }
